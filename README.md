@@ -6,10 +6,10 @@ DocuSafe is a full-stack, security-first document sharing and management platfor
 
 ## Live Demo
 
-- **Production Application (Render):** [https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)
-- **Health Check:** [https://trustvault-1-88wt.onrender.com/health](https://trustvault-1-88wt.onrender.com/health)
-- **API Documentation (Swagger):** [https://trustvault-1-88wt.onrender.com/docs](https://trustvault-1-88wt.onrender.com/docs)
-- **GitHub Repository:** [https://github.com/premchand-2007/docusafe](https://github.com/premchand-2007/docusafe)
+- **Production Application (Render):** https://trustvault-1-88wt.onrender.com/
+- **Health Check:** https://trustvault-1-88wt.onrender.com/health
+- **API Documentation (Swagger):** https://trustvault-1-88wt.onrender.com/docs
+- **GitHub Repository:** https://github.com/gopikrishna0709/DocuSafe
 
 ---
 
@@ -78,6 +78,7 @@ trustvault/
 ## Installation & Run Instructions (PostgreSQL + Virtual Environment)
 
 ### 1. Create Virtual Environment & Install Dependencies
+
 ```powershell
 cd trustvault
 python -m venv .venv
@@ -85,39 +86,52 @@ python -m venv .venv
 ```
 
 ### 2. Configure Environment Variables
+
 Copy `.env.example` to `.env` and set strong secrets and your PostgreSQL connection string:
+
 ```powershell
 Copy-Item .env.example .env
 ```
+
 Generate random keys:
+
 ```powershell
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
 ### 3. Safe PostgreSQL Migration Procedure
+
 DocuSafe enforces PostgreSQL in both `development` and `production` (`SQLite` is restricted to `ENVIRONMENT=test`).
 
 1. Ensure PostgreSQL is running and create the target database (default configured DB name: `trustvault`).
 2. Set `DATABASE_URL` in `.env` (for example `postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/trustvault`).
 3. Verify Alembic resolves `PostgresqlImpl` and inspect the SQL before applying:
+
    ```powershell
    .\.venv\Scripts\alembic.exe upgrade head --sql
    ```
+
 4. Back up an existing database before upgrading (`pg_dump` in PostgreSQL):
+
    ```powershell
    pg_dump -Fc -f docusafe_pre_migration.dump "$env:DATABASE_URL"
    ```
+
 5. Apply migrations online inside a transaction:
+
    ```powershell
    .\.venv\Scripts\alembic.exe upgrade head
    ```
+
 6. Verify current migration head and live connectivity:
+
    ```powershell
    .\.venv\Scripts\alembic.exe current
    .\.venv\Scripts\python.exe -c "from app.database import verify_database_connection; print(verify_database_connection())"
    ```
 
 ### 4. (Optional) Bootstrap an Administrator Account
+
 ```powershell
 $env:ADMIN_EMAIL="admin@company.com"
 $env:ADMIN_PASSWORD="StrongAdminPassword123!"
@@ -125,10 +139,13 @@ $env:ADMIN_PASSWORD="StrongAdminPassword123!"
 ```
 
 ### 5. Start the Application
+
 ```powershell
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
 Open:
+
 - Web UI: `http://127.0.0.1:8000`
 - Swagger API Docs: `http://127.0.0.1:8000/docs`
 - Health Check: `http://127.0.0.1:8000/health`
@@ -147,7 +164,7 @@ The Pytest suite tests G1–G5, CSRF, brute-force protection, expired sessions, 
 
 ## Deployment Guide (Render)
 
-Live production URL: **[https://trustvault-1-88wt.onrender.com/](https://trustvault-1-88wt.onrender.com/)**
+Live production URL: **https://trustvault-1-88wt.onrender.com/**
 
 1. Push this repository to GitHub (keep the repository **private** until the submission deadline, then switch to public as required).
 2. In Render, provision a managed **PostgreSQL** database and connect a Web Service (or Blueprint via `render.yaml`) using:
@@ -163,6 +180,6 @@ Live production URL: **[https://trustvault-1-88wt.onrender.com/](https://trustva
    - `COOKIE_SECURE=true`
    - `COOKIE_SAMESITE=lax`
    - `DEBUG=false`
-   - `PRIVATE_STORAGE_DIR=/var/data/trustvault_private` *(with a Render Persistent Disk mounted at `/var/data/trustvault_private`)* or `./private_storage` *(if running on a plan without a persistent disk)*.
+   - `PRIVATE_STORAGE_DIR=/var/data/trustvault_private` (with a Render Persistent Disk mounted at `/var/data/trustvault_private`) or `./private_storage` (if running on a plan without a persistent disk).
 4. Verify `GET https://trustvault-1-88wt.onrender.com/health` returns `{"status":"ok","service":"DocuSafe","database":"postgresql"}`.
 5. To bootstrap an initial `ADMIN` account without relying on Render Shell, run `python scripts/create_admin.py` once locally against the PostgreSQL External Database URL with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in your local environment.
